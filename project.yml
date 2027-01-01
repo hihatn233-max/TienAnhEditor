@@ -25,14 +25,16 @@ targets:
       path: TienAnhEditor/Info.plist
       properties:
         CFBundleDisplayName: TienAnh Editor
-        CFBundleShortVersionString: "4.1"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "4.2"
+        CFBundleVersion: "2"
         NSPhotoLibraryUsageDescription: "Chọn video từ thư viện để chỉnh sửa."
         NSPhotoLibraryAddUsageDescription: "Lưu video đã xuất vào thư viện."
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tienanh.editor
