@@ -22,27 +22,13 @@ struct EditorView: View {
     @State private var shareItem: ShareItem?
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            ZStack {
-                PreviewView(player: vm.player)
-                if vm.clips.isEmpty {
-                    VStack(spacing: 8) {
-                        Text("Chưa có video").foregroundColor(.gray)
-                        Button("Chọn video") { showPhotoPicker = true }
-                            .buttonStyle(.borderedProminent)
-                    }
-                }
+        GeometryReader { geo in
+            let landscape = geo.size.width > geo.size.height
+            if landscape {
+                landscapeLayout(size: geo.size)
+            } else {
+                portraitLayout(size: geo.size)
             }
-            .frame(height: UIScreen.main.bounds.height * 0.34)
-            .background(Color.black)
-
-            transport
-            TimelineView(vm: vm)
-            ControlsPanel(vm: vm, shareItem: $shareItem, showAudioPicker: $showAudioPicker)
-                .sheet(item: $shareItem) { item in
-                    ShareSheet(items: [item.url])
-                }
         }
         .background(Color(red: 0.05, green: 0.05, blue: 0.07).ignoresSafeArea())
         .fileImporter(isPresented: $showAudioPicker, allowedContentTypes: [.audio]) { result in
@@ -53,6 +39,56 @@ struct EditorView: View {
                 try? FileManager.default.copyItem(at: url, to: dst)
                 if access { url.stopAccessingSecurityScopedResource() }
                 vm.setBGM(url: dst)
+            }
+        }
+        .sheet(item: $shareItem) { item in
+            ShareSheet(items: [item.url])
+        }
+    }
+
+    private func portraitLayout(size: CGSize) -> some View {
+        VStack(spacing: 0) {
+            header
+            previewBox
+                .frame(height: size.height * 0.34)
+            transport
+            TimelineView(vm: vm)
+            ControlsPanel(vm: vm, shareItem: $shareItem, showAudioPicker: $showAudioPicker)
+        }
+    }
+
+    private func landscapeLayout(size: CGSize) -> some View {
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                header
+                previewBox
+                    .frame(maxHeight: .infinity)
+                transport
+            }
+            .frame(width: size.width * 0.46)
+
+            Rectangle()
+                .fill(Color.white.opacity(0.08))
+                .frame(width: 1)
+
+            VStack(spacing: 0) {
+                TimelineView(vm: vm)
+                ControlsPanel(vm: vm, shareItem: $shareItem, showAudioPicker: $showAudioPicker)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var previewBox: some View {
+        ZStack {
+            Color.black
+            PreviewView(player: vm.player)
+            if vm.clips.isEmpty {
+                VStack(spacing: 8) {
+                    Text("Chưa có video").foregroundColor(.gray)
+                    Button("Chọn video") { showPhotoPicker = true }
+                        .buttonStyle(.borderedProminent)
+                }
             }
         }
     }
